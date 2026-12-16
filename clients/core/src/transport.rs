@@ -163,6 +163,11 @@ impl Pipe {
 
 impl Read for Pipe {
     fn read(&mut self, out: &mut [u8]) -> io::Result<usize> {
+        // Match std::io::Read: an empty destination succeeds without polling
+        // the channel, consuming buffered data, or surfacing a pending error.
+        if out.is_empty() {
+            return Ok(0);
+        }
         if let Some(e) = self.err.take() {
             return Err(e);
         }
@@ -333,6 +338,26 @@ mod tests {
             err: None,
             block_until: None,
         }
+    }
+
+    #[test]
+    fn zero_length_read_returns_immediately_and_preserves_incoming_bytes() {
+        let mut pipe = pipe_fed_by(|tx| {
+            std::thread::spawn(move || {
+                std::thread::sleep(Duration::from_millis(20));
+                tx.send(Ok(b"hello".to_vec())).unwrap();
+            });
+        });
+
+        let mut empty = [];
+        assert_eq!(pipe.read(&mut empty).unwrap(), 0);
+
+        // The empty read must not poll the channel; the later payload remains
+        // available to an ordinary read.
+        pipe.wait(Duration::from_secs(1));
+        let mut data = [0u8; 5];
+        assert_eq!(pipe.read(&mut data).unwrap(), 5);
+        assert_eq!(&data, b"hello");
     }
 
     #[test]
