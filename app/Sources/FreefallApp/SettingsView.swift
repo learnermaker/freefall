@@ -138,7 +138,7 @@ struct SettingsView: View {
             Toggle(isOn: $state.driveConsent) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Allow Drive mode")
-                    Text("Drive uses your real mouse and keyboard. Press Esc twice to stop.").font(T.callout).foregroundStyle(P.ink2)
+                    Text("Drive uses your real mouse and keyboard. macOS may ask separately to allow event posting; Input Monitoring lets Freefall detect when you take over. Press Esc twice to stop.").font(T.callout).foregroundStyle(P.ink2)
                 }
             }
             LabeledContent("Stop") { Text("Esc twice, always on").foregroundStyle(P.ink2) }
