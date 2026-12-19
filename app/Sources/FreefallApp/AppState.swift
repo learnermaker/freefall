@@ -172,7 +172,18 @@ final class AppState: ObservableObject {
         set { defaults.set(newValue, forKey: "providerPickedForMe") }
     }
     var pickingFirstModel = false
-    @Published var driveConsent: Bool { didSet { defaults.set(driveConsent, forKey: "driveConsent"); if !driveConsent && mode == .drive { mode = .background } } }
+    @Published var driveConsent: Bool {
+        didSet {
+            defaults.set(driveConsent, forKey: "driveConsent")
+            if driveConsent && !oldValue {
+                // Drive posts real mouse and keyboard events. Request the
+                // distinct Post Event permission when the user opts in;
+                // Input Monitoring is only used to detect user takeover.
+                _ = CGEventPoster.requestPostAccess()
+            }
+            if !driveConsent && mode == .drive { mode = .background }
+        }
+    }
     /// Ask before sending, deleting, paying or entering credentials (default
     /// on). Off: Freefall asks only before quitting an app or closing a window
     /// or tab. Sent to the brain in session.create.
