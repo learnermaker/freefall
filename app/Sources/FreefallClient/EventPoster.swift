@@ -49,6 +49,14 @@ public final class CGEventPoster: EventPoster {
 
     public static var canPost: Bool { CGPreflightPostEventAccess() }
 
+    /// Ask macOS for permission to post synthetic events after the user opts in
+    /// to Drive mode. Listening for user takeover is a separate permission.
+    @discardableResult
+    public static func requestPostAccess() -> Bool {
+        if CGPreflightPostEventAccess() { return true }
+        return CGRequestPostEventAccess()
+    }
+
     /// kCGMouseEventWindowUnderMousePointer(ThatCanHandleThisEvent).
     static let windowUnderPointer = CGEventField(rawValue: 91)!
     static let windowThatCanHandle = CGEventField(rawValue: 92)!
